@@ -1,0 +1,36 @@
+# Via Verde for Home Assistant
+
+Unofficial custom integration that reads your [Via Verde](https://www.viaverde.pt) (Portugal) customer area and shows it as sensors:
+
+| Sensor | What it shows |
+|---|---|
+| Spent this month | Total in € of this month's movements (tolls, parking, fuel…), with the count and the amount not paid yet as attributes |
+| Last movement | Amount in € of the newest movement; description (e.g. `Loures >> Ramalhal`), service, plate, payment status and times as attributes |
+| Last movement time | When the newest movement ended |
+| Latest statement | Amount in € of the newest monthly statement, with its month, period, issue date and document number |
+
+It refreshes every 2 hours.
+
+## Install
+
+**HACS:** add `https://github.com/Togarriapa/ha-viaverde` as a custom repository (type *Integration*), install **Via Verde**, restart Home Assistant.
+
+**By hand:** copy `custom_components/viaverde` into your Home Assistant `config/custom_components/` folder and restart.
+
+Then: *Settings → Devices & services → Add integration → Via Verde*, and log in with the same email and password as viaverde.pt.
+
+## How it works and its limits
+
+- It logs in like the website (`/DesktopModules/UserLogin/Api.ashx`, no reCAPTCHA) and reads the JSON behind the *Extratos e Movimentos* page (`GetTransactions`, `GetExtracts`). It is not an official API and can change without notice.
+- The page's module ids are fixed in the code (`ModuleId 4185`, `TabId 204`). If Via Verde rebuilds that page, updates fail until they are updated.
+- Accounts that must accept new terms or change their password first (the website shows a screen for it) fail to set up; log in on the website once, then retry.
+- A changed password shows up as failed updates; remove and re-add the integration.
+- Your password is stored in Home Assistant's config entry, like any other integration login.
+
+## Test
+
+```
+python tests/test_api.py
+```
+
+Checks the parsing and date logic offline (needs `aiohttp`).

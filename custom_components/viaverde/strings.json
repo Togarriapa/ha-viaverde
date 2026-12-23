@@ -1,0 +1,29 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Via Verde customer area",
+        "description": "The same email and password as viaverde.pt and the Via Verde app.",
+        "data": {
+          "username": "Email",
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Via Verde refused the login. Check the email and password.",
+      "cannot_connect": "Could not reach Via Verde."
+    },
+    "abort": {
+      "already_configured": "This Via Verde account is already set up."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "month_total": { "name": "Spent this month" },
+      "last_movement": { "name": "Last movement" },
+      "last_movement_time": { "name": "Last movement time" },
+      "statement": { "name": "Latest statement" }
+    }
+  }
+}
