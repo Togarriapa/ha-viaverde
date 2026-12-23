@@ -5,6 +5,8 @@
   <img src="https://raw.githubusercontent.com/Togarriapa/ha-viaverde/main/custom_components/viaverde/brand/logo.png" alt="Via Verde logo" height="96">
 </picture>
 
+[![Add to my Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Togarriapa&repository=ha-viaverde&category=integration)
+
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-togarriapa-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/togarriapa)
 
 Unofficial custom integration that reads your [Via Verde](https://www.viaverde.pt) (Portugal) customer area and shows it as sensors:
@@ -31,7 +33,7 @@ It refreshes every 2 hours.
 
 ## Install
 
-**HACS:** add `https://github.com/Togarriapa/ha-viaverde` as a custom repository (type *Integration*), install **Via Verde**, restart Home Assistant.
+**HACS:** click **Add to my Home Assistant** above (or add `https://github.com/Togarriapa/ha-viaverde` as a custom repository, type *Integration*), install **Via Verde**, restart Home Assistant.
 
 **By hand:** copy `custom_components/viaverde` into your Home Assistant `config/custom_components/` folder and restart.
 
