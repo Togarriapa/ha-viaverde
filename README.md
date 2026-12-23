@@ -1,5 +1,10 @@
 # Via Verde for Home Assistant
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Togarriapa/ha-viaverde/main/custom_components/viaverde/brand/dark_logo.png">
+  <img src="https://raw.githubusercontent.com/Togarriapa/ha-viaverde/main/custom_components/viaverde/brand/logo.png" alt="Via Verde logo" height="96">
+</picture>
+
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-togarriapa-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/togarriapa)
 
 Unofficial custom integration that reads your [Via Verde](https://www.viaverde.pt) (Portugal) customer area and shows it as sensors:
