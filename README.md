@@ -1,5 +1,7 @@
 # Via Verde for Home Assistant
 
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-togarriapa-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/togarriapa)
+
 Unofficial custom integration that reads your [Via Verde](https://www.viaverde.pt) (Portugal) customer area and shows it as sensors:
 
 | Sensor | What it shows |
@@ -41,3 +43,11 @@ python tests/test_api.py
 ```
 
 Checks the parsing and date logic offline (needs `aiohttp`).
+
+## Support
+
+If this integration saves you time, you can [buy me a coffee](https://buymeacoffee.com/togarriapa). Thank you!
+
+## License
+
+MIT, see [LICENSE](LICENSE).
