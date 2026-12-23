@@ -8,6 +8,11 @@
           "username": "Email",
           "password": "Password"
         }
+      },
+      "reauth_confirm": {
+        "title": "Via Verde login refused",
+        "description": "Via Verde no longer accepts the saved password for {username}. Enter the current one.",
+        "data": { "password": "Password" }
       }
     },
     "error": {
@@ -15,10 +20,22 @@
       "cannot_connect": "Could not reach Via Verde."
     },
     "abort": {
-      "already_configured": "This Via Verde account is already set up."
+      "already_configured": "This Via Verde account is already set up.",
+      "reauth_successful": "Password updated."
     }
   },
   "entity": {
+    "binary_sensor": {
+      "unpaid": { "name": "Unpaid movements" }
+    },
+    "event": {
+      "movement": {
+        "name": "Movement",
+        "state_attributes": {
+          "event_type": { "state": { "new_movement": "New movement" } }
+        }
+      }
+    },
     "sensor": {
       "month_total": { "name": "Spent this month" },
       "last_movement": { "name": "Last movement" },

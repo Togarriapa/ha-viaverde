@@ -8,7 +8,7 @@ that sets a session cookie, then two JSON endpoints.
 from __future__ import annotations
 
 import asyncio
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -92,6 +92,15 @@ class ViaVerdeClient:
         """This month's movements and the latest statement."""
         now = now or datetime.now(LISBON)
         start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+        movements = await self._movements(start, now)
+        previous: list[dict[str, Any]] = []
+        if not movements:  # 1st of the month: show last month's last movement instead of unknown
+            prev_start = (start - timedelta(days=1)).replace(day=1)
+            previous = await self._movements(prev_start, start - timedelta(seconds=1))
+        extracts = await self._post("GetExtracts", _extracts_query(now.date(), 12))
+        return parse_summary(movements, extracts.get("Extracts") or [], start.date(), previous)
+
+    async def _movements(self, start: datetime, end: datetime) -> list[dict[str, Any]]:
         movements: list[dict[str, Any]] = []
         while True:
             page = await self._post("GetTransactions", {
@@ -99,14 +108,12 @@ class ViaVerdeClient:
                 "paymentStatusList": [], "identifiers": [], "licensePlateList": [],
                 "maxRows": 100, "currentRow": len(movements) + 1,
                 "fromDate": start.strftime("%Y-%m-%dT%H:%M:%S"),
-                "toDate": now.strftime("%Y-%m-%dT%H:%M:%S"),
+                "toDate": end.strftime("%Y-%m-%dT%H:%M:%S"),
             })
             rows = page.get("Transactions") or []
             movements += rows
             if not rows or len(movements) >= (page.get("TotalRows") or 0):
-                break
-        extracts = await self._post("GetExtracts", _extracts_query(now.date(), 12))
-        return parse_summary(movements, extracts.get("Extracts") or [], start.date())
+                return movements
 
 
 def _extracts_query(today: date, months: int) -> dict[str, Any]:
@@ -146,25 +153,49 @@ def parse_dates(text: Any) -> tuple[datetime | None, datetime | None]:
     return times[0], times[-1]
 
 
-def parse_summary(movements: list[dict[str, Any]], extracts: list[dict[str, Any]],
-                  month: date) -> dict[str, Any]:
+def _sorted_rows(movements: list[dict[str, Any]]) -> list[tuple[Any, dict[str, Any], Any]]:
     rows = []
     for m in movements:
         started, ended = parse_dates(m.get("TransactionDates"))
         rows.append((ended or started, m, started))
     rows.sort(key=lambda r: r[0] or datetime.min.replace(tzinfo=LISBON))
-    amounts = [parse_amount(m.get("NetValueWithCoin")) for _, m, _ in rows]
+    return rows
 
-    last = rows[-1] if rows else None
+
+def movement_key(m: dict[str, Any]) -> str:
+    """Stable id of a movement. No id field is known in GetTransactions, so use its content."""
+    return "|".join(str(m.get(f) or "") for f in (
+        "TransactionDates", "NetValueWithCoin", "Description", "ServiceDescription",
+        "LicencePlateMobilityAccount"))
+
+
+def parse_summary(movements: list[dict[str, Any]], extracts: list[dict[str, Any]],
+                  month: date, previous: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+    """`previous` (last month's movements) only feeds the "last movement" fields, and only
+    when this month has none."""
+    rows = _sorted_rows(movements)
+    amounts = [parse_amount(m.get("NetValueWithCoin")) for _, m, _ in rows]
+    unpaid = [(a, m) for a, (_, m, _) in zip(amounts, rows) if m.get("PaymentStatusId") != 1]
+
+    last_rows = rows or _sorted_rows(previous or [])
+    last = last_rows[-1] if last_rows else None
+    last_amount = parse_amount(last[1].get("NetValueWithCoin")) if last else None
     statement = max(extracts, key=lambda e: (e.get("Year") or 0, e.get("Month") or 0), default=None)
     return {
         "month": month,
         "month_total": round(sum(a for a in amounts if a is not None), 2),
         "month_count": len(rows),
-        "month_unpaid": round(sum(
-            a for a, (_, m, _) in zip(amounts, rows) if a is not None and m.get("PaymentStatusId") != 1
-        ), 2),
-        "last_amount": amounts[-1] if rows else None,
+        "month_unpaid": round(sum(a for a, _ in unpaid if a is not None), 2),
+        "month_unpaid_count": len(unpaid),
+        "movements": [{
+            "key": movement_key(r[1]),
+            "amount": a,
+            "date": r[0].isoformat() if r[0] else None,
+            "description": r[1].get("Description"),
+            "service": r[1].get("ServiceDescription"),
+            "plate": r[1].get("LicencePlateMobilityAccount"),
+        } for a, r in zip(amounts, rows)],
+        "last_amount": last_amount,
         "last": {
             "description": last[1].get("Description"),
             "service": last[1].get("ServiceDescription"),

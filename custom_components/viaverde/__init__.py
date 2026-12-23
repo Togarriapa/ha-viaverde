@@ -8,14 +8,15 @@ import logging
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME, Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.aiohttp_client import async_create_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .api import ApiError, ViaVerdeClient
+from .api import ApiError, AuthError, ViaVerdeClient
 from .const import DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
-PLATFORMS = [Platform.SENSOR]
+PLATFORMS = [Platform.BINARY_SENSOR, Platform.EVENT, Platform.SENSOR]
 
 type ViaVerdeConfigEntry = ConfigEntry[DataUpdateCoordinator[dict]]
 
@@ -29,8 +30,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ViaVerdeConfigEntry) -> 
     async def update() -> dict:
         try:
             return await client.fetch_summary()
+        except AuthError as err:
+            raise ConfigEntryAuthFailed(str(err)) from err
         except ApiError as err:
-            # shortcut: a changed password shows as a failed update, not a re-auth prompt.
             raise UpdateFailed(str(err)) from err
 
     coordinator = DataUpdateCoordinator(

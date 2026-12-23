@@ -9,6 +9,13 @@ Unofficial custom integration that reads your [Via Verde](https://www.viaverde.p
 | Last movement time | When the newest movement ended |
 | Latest statement | Amount in € of the newest monthly statement, with its month, period, issue date and document number |
 
+It also adds:
+
+- **Unpaid movements** (binary sensor): on when this month has movements whose payment status is not "paid" (`PaymentStatusId` other than 1). Attributes: `unpaid_amount`, `unpaid_count`.
+- **Movement** (event, type `new_movement`): fires once for each new movement, with `amount`, `date`, `description`, `service` and `plate` (when present). Nothing fires on the first refresh after a start, so movements made while Home Assistant was down are not announced.
+
+When this month has no movements yet (e.g. the 1st), the "last movement" sensors show last month's last movement.
+
 It refreshes every 2 hours.
 
 ## Install
@@ -24,7 +31,7 @@ Then: *Settings → Devices & services → Add integration → Via Verde*, and l
 - It logs in like the website (`/DesktopModules/UserLogin/Api.ashx`, no reCAPTCHA) and reads the JSON behind the *Extratos e Movimentos* page (`GetTransactions`, `GetExtracts`). It is not an official API and can change without notice.
 - The page's module ids are fixed in the code (`ModuleId 4185`, `TabId 204`). If Via Verde rebuilds that page, updates fail until they are updated.
 - Accounts that must accept new terms or change their password first (the website shows a screen for it) fail to set up; log in on the website once, then retry.
-- A changed password shows up as failed updates; remove and re-add the integration.
+- A changed password triggers Home Assistant's re-authentication prompt (enter the new password; the email stays).
 - Your password is stored in Home Assistant's config entry, like any other integration login.
 
 ## Test

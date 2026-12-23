@@ -1,11 +1,14 @@
 """Offline checks of the parsing. Run: python tests/test_api.py (needs aiohttp)."""
 
+import asyncio
 from datetime import date, datetime
 from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "custom_components" / "viaverde"))
-from api import LISBON, _extracts_query, parse_amount, parse_dates, parse_summary  # noqa: E402
+from api import (  # noqa: E402
+    LISBON, ViaVerdeClient, _extracts_query, movement_key, parse_amount, parse_dates, parse_summary,
+)
 
 assert parse_amount("3,75 €") == 3.75
 assert parse_amount("1.234,50\xa0€") == 1234.5
@@ -43,8 +46,41 @@ assert s["last"]["ended"] == datetime(2026, 12, 16, 16, 19, 7, tzinfo=LISBON)
 assert s["statement_amount"] == 51.25 and s["statement"]["month"] == "2026-11"
 assert s["statement"]["issued"] == "2026-11-30"
 
+assert s["month_unpaid_count"] == 1 and [m["amount"] for m in s["movements"]] == [0.75, 3.75]
+assert s["movements"][1]["plate"] == "AA-00-AA" and len({m["key"] for m in s["movements"]}) == 2
+assert movement_key(movements[0]) == s["movements"][1]["key"]
+
 empty = parse_summary([], [], date(2026, 12, 1))
 assert empty["month_total"] == 0 and empty["last_amount"] is None and empty["last"] == {}
 assert empty["statement_amount"] is None
+
+# Empty month: the last movement falls back to the previous month, totals stay this month's.
+prev = parse_summary([], [], date(2026, 12, 1), movements)
+assert prev["month_total"] == 0 and prev["month_count"] == 0 and prev["movements"] == []
+assert prev["last_amount"] == 3.75 and prev["last"]["description"] == "Loures >> Ramalhal"
+
+
+class FakeClient(ViaVerdeClient):
+    def __init__(self, this_month):
+        super().__init__(None, "a@b.c", "x")
+        self.this_month, self.calls = this_month, []
+
+    async def _post(self, path, body, relogin=True):
+        self.calls.append((path, body.get("fromDate"), body.get("toDate")))
+        if path == "GetTransactions":
+            rows = self.this_month if body["fromDate"].startswith("2026-12") else movements
+            return {"Transactions": rows, "TotalRows": len(rows)}
+        return {"Extracts": []}
+
+
+now = datetime(2026, 12, 1, 0, 30, tzinfo=LISBON)
+c = FakeClient([])
+r = asyncio.run(c.fetch_summary(now))
+assert r["last_amount"] == 3.75 and r["month_count"] == 0
+tx = [x for x in c.calls if x[0] == "GetTransactions"]
+assert len(tx) == 2 and tx[1][1:] == ("2026-11-01T00:00:00", "2026-11-30T23:59:59"), tx
+c = FakeClient(movements)  # a month with movements costs no extra call
+asyncio.run(c.fetch_summary(now))
+assert len([x for x in c.calls if x[0] == "GetTransactions"]) == 1
 
 print("ok")
