@@ -1,0 +1,59 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Área de cliente Via Verde",
+        "description": "O mesmo email e palavra-passe do viaverde.pt e da app Via Verde.",
+        "data": {
+          "username": "Email",
+          "password": "Palavra-passe"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Início de sessão Via Verde recusado",
+        "description": "A Via Verde já não aceita a palavra-passe guardada para {username}. Introduza a atual.",
+        "data": { "password": "Palavra-passe" }
+      },
+      "reconfigure": {
+        "title": "Início de sessão Via Verde",
+        "description": "Altere o email ou a palavra-passe usados para entrar na área de cliente Via Verde. As entidades e o histórico mantêm-se.",
+        "data": {
+          "username": "Email",
+          "password": "Palavra-passe"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "A Via Verde recusou o início de sessão. Verifique o email e a palavra-passe.",
+      "cannot_connect": "Não foi possível contactar a Via Verde.",
+      "already_configured": "Outra entrada já usa este email."
+    },
+    "abort": {
+      "already_configured": "Esta conta Via Verde já está configurada.",
+      "reauth_successful": "Palavra-passe atualizada.",
+      "reconfigure_successful": "Dados de início de sessão atualizados."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "unpaid": { "name": "Movimentos por pagar" }
+    },
+    "event": {
+      "movement": {
+        "name": "Movimento",
+        "state_attributes": {
+          "event_type": { "state": { "new_movement": "Novo movimento" } }
+        }
+      }
+    },
+    "sensor": {
+      "month_total": { "name": "Gasto este mês" },
+      "last_movement": { "name": "Último movimento" },
+      "last_movement_time": { "name": "Hora do último movimento" },
+      "statement": { "name": "Último extrato" },
+      "credit_balance": { "name": "Saldo" },
+      "service_spend": { "name": "Gasto em {service}" },
+      "plate_spend": { "name": "Gasto com {plate}" }
+    }
+  }
+}

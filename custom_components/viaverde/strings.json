@@ -13,15 +13,25 @@
         "title": "Via Verde login refused",
         "description": "Via Verde no longer accepts the saved password for {username}. Enter the current one.",
         "data": { "password": "Password" }
+      },
+      "reconfigure": {
+        "title": "Via Verde login",
+        "description": "Change the email or password used to log in to the Via Verde customer area. Your entities and history are kept.",
+        "data": {
+          "username": "Email",
+          "password": "Password"
+        }
       }
     },
     "error": {
       "invalid_auth": "Via Verde refused the login. Check the email and password.",
-      "cannot_connect": "Could not reach Via Verde."
+      "cannot_connect": "Could not reach Via Verde.",
+      "already_configured": "Another entry already uses this email."
     },
     "abort": {
       "already_configured": "This Via Verde account is already set up.",
-      "reauth_successful": "Password updated."
+      "reauth_successful": "Password updated.",
+      "reconfigure_successful": "Login details updated."
     }
   },
   "entity": {
@@ -40,7 +50,10 @@
       "month_total": { "name": "Spent this month" },
       "last_movement": { "name": "Last movement" },
       "last_movement_time": { "name": "Last movement time" },
-      "statement": { "name": "Latest statement" }
+      "statement": { "name": "Latest statement" },
+      "credit_balance": { "name": "Balance" },
+      "service_spend": { "name": "Spent on {service}" },
+      "plate_spend": { "name": "Spent with {plate}" }
     }
   }
 }
